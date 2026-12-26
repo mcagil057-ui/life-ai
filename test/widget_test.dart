@@ -24,6 +24,9 @@ import 'package:life_ai/modules/smart_home/smart_home_service.dart';
 import 'package:life_ai/modules/memory/memory_entry.dart';
 import 'package:life_ai/modules/memory/memory_provider.dart';
 import 'package:life_ai/modules/memory/memory_repository.dart';
+import 'package:life_ai/modules/settings/app_settings.dart';
+import 'package:life_ai/modules/settings/settings_repository.dart';
+import 'package:life_ai/modules/settings/settings_provider.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -229,6 +232,40 @@ void main() {
 
     expect(find.text('Bahçe fikri'), findsOneWidget);
   });
+
+  testWidgets('settings saves response style and updates home greeting',
+      (tester) async {
+    final settingsRepository = _MemorySettingsRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(settingsRepository),
+          memoryRepositoryProvider.overrideWithValue(_MemoryNotesRepository()),
+        ],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    appRouter.go('/settings');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kısa'));
+    await tester.pumpAndSettle();
+    expect(
+        settingsRepository.settings.aiResponseStyle, AiResponseStyle.concise);
+
+    await tester.tap(find.text('Adını ekle'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Deniz');
+    await tester.tap(find.text('Kaydet').last);
+    await tester.pumpAndSettle();
+    expect(settingsRepository.settings.profileName, 'Deniz');
+
+    appRouter.go('/home');
+    await tester.pumpAndSettle();
+    expect(find.text('Merhaba, Deniz!\nGünün güzel geçsin.'), findsOneWidget);
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {
@@ -296,5 +333,17 @@ class _MemoryNotesRepository implements MemoryRepository {
   @override
   Future<void> saveEntries(List<MemoryEntry> value) async {
     entries = List.of(value);
+  }
+}
+
+class _MemorySettingsRepository implements SettingsRepository {
+  AppSettings settings = const AppSettings();
+
+  @override
+  Future<AppSettings> load() async => settings;
+
+  @override
+  Future<void> save(AppSettings value) async {
+    settings = value;
   }
 }

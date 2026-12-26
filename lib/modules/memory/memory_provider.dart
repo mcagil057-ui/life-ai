@@ -35,6 +35,8 @@ class MemoryEntriesNotifier extends AsyncNotifier<List<MemoryEntry>> {
     await _save(current.where((item) => item.id != id).toList());
   }
 
+  Future<void> clearAll() => _save(const <MemoryEntry>[]);
+
   Future<void> _save(List<MemoryEntry> entries) async {
     state = AsyncData(entries);
     await ref.read(memoryRepositoryProvider).saveEntries(entries);

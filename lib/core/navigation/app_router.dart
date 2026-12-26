@@ -8,6 +8,7 @@ import '../../modules/education/education_page.dart';
 import '../../modules/voice/voice_page.dart';
 import '../../modules/smart_home/smart_home_page.dart';
 import '../../modules/memory/memory_page.dart';
+import '../../modules/settings/settings_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -40,9 +41,9 @@ final appRouter = GoRouter(
           builder: (context, state) => const MemoryPage(),
         ),
         GoRoute(
-            path: '/settings',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Ayarlar', icon: Icons.settings_outlined)),
+          path: '/settings',
+          builder: (context, state) => const SettingsPage(),
+        ),
       ],
     ),
   ],

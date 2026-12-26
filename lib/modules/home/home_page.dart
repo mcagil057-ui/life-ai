@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../settings/settings_provider.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> {
   final _commandController = TextEditingController();
   final _tasks = <_Task>[
     _Task('Matematik ödevini tamamla', 'Eğitim · Bugün 16:00', false),
@@ -41,6 +43,8 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= 900;
+    final profileName =
+        ref.watch(appSettingsProvider).asData?.value.profileName ?? '';
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(wide ? 40 : 20, 26, wide ? 40 : 20, 34),
       child: Center(
@@ -50,7 +54,7 @@ class _HomePageState extends State<HomePage> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _TopBar(wide: wide),
             const SizedBox(height: 30),
-            _WelcomeCard(),
+            _WelcomeCard(name: profileName),
             const SizedBox(height: 22),
             _QuickCommand(controller: _commandController, onSend: _sendCommand),
             const SizedBox(height: 27),
@@ -180,7 +184,8 @@ class _ProfileChip extends StatelessWidget {
 }
 
 class _WelcomeCard extends StatelessWidget {
-  const _WelcomeCard();
+  const _WelcomeCard({this.name = ''});
+  final String name;
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
@@ -209,7 +214,10 @@ class _WelcomeCard extends StatelessWidget {
                           fontWeight: FontWeight.w700))
                 ]),
                 const SizedBox(height: 14),
-                Text('Merhaba! Bugün\nher şey yolunda.',
+                Text(
+                    name.isEmpty
+                        ? 'Merhaba! Bugün\nher şey yolunda.'
+                        : 'Merhaba, $name!\nGünün güzel geçsin.',
                     style: Theme.of(context)
                         .textTheme
                         .headlineSmall
@@ -482,7 +490,8 @@ class _ShortcutGrid extends StatelessWidget {
       ('Eğitim', Icons.school_outlined, AppColors.accent),
       ('Sesli asistan', Icons.graphic_eq_rounded, AppColors.mint),
       ('Akıllı ev', Icons.home_outlined, Color(0xFFFFB25E)),
-      ('Hafıza', Icons.bookmark_border_rounded, Color(0xFF63A5FF))
+      ('Hafıza', Icons.bookmark_border_rounded, Color(0xFF63A5FF)),
+      ('Ayarlar', Icons.settings_outlined, AppColors.muted),
     ];
     return LayoutBuilder(builder: (context, constraints) {
       final columns = constraints.maxWidth > 560 ? 4 : 2;
@@ -515,6 +524,7 @@ class _ShortcutTile extends StatelessWidget {
                 'Eğitim' => '/education',
                 'Sesli asistan' => '/voice',
                 'Akıllı ev' => '/smart-home',
+                'Ayarlar' => '/settings',
                 _ => '/memory',
               }),
           child: Padding(
