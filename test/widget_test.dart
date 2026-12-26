@@ -13,6 +13,9 @@ import 'package:life_ai/app.dart';
 import 'package:life_ai/modules/daily/daily_task.dart';
 import 'package:life_ai/modules/daily/daily_task_repository.dart';
 import 'package:life_ai/modules/daily/daily_tasks_provider.dart';
+import 'package:life_ai/modules/education/education_entry.dart';
+import 'package:life_ai/modules/education/education_provider.dart';
+import 'package:life_ai/modules/education/education_repository.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -67,6 +70,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.tasks.single.isCompleted, isTrue);
   });
+
+  testWidgets('education assistant adds and completes homework',
+      (tester) async {
+    final repository = _MemoryEducationRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [educationRepositoryProvider.overrideWithValue(repository)],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Eğitim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ödev'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('education-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Fen');
+    await tester.enterText(find.byType(TextField).at(1), 'Deney raporu');
+    await tester.ensureVisible(find.byKey(const ValueKey('education-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('education-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deney raporu'), findsOneWidget);
+    expect(repository.entries.single.subject, 'Fen');
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    expect(repository.entries.single.isCompleted, isTrue);
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {
@@ -78,5 +112,17 @@ class _MemoryDailyTaskRepository implements DailyTaskRepository {
   @override
   Future<void> saveTasks(List<DailyTask> value) async {
     tasks = List.of(value);
+  }
+}
+
+class _MemoryEducationRepository implements EducationRepository {
+  List<EducationEntry> entries = [];
+
+  @override
+  Future<List<EducationEntry>> load() async => List.of(entries);
+
+  @override
+  Future<void> save(List<EducationEntry> value) async {
+    entries = List.of(value);
   }
 }

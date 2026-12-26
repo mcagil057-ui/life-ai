@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../modules/home/home_page.dart';
 import '../../modules/assistant/assistant_page.dart';
 import '../../modules/daily/daily_page.dart';
+import '../../modules/education/education_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -20,9 +21,9 @@ final appRouter = GoRouter(
         ),
         GoRoute(path: '/daily', builder: (context, state) => const DailyPage()),
         GoRoute(
-            path: '/education',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Eğitim', icon: Icons.school_outlined)),
+          path: '/education',
+          builder: (context, state) => const EducationPage(),
+        ),
         GoRoute(
             path: '/voice',
             builder: (context, state) => const ModulePreviewPage(
