@@ -5,6 +5,7 @@ import '../../modules/home/home_page.dart';
 import '../../modules/assistant/assistant_page.dart';
 import '../../modules/daily/daily_page.dart';
 import '../../modules/education/education_page.dart';
+import '../../modules/voice/voice_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -25,9 +26,9 @@ final appRouter = GoRouter(
           builder: (context, state) => const EducationPage(),
         ),
         GoRoute(
-            path: '/voice',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Sesli Asistan', icon: Icons.graphic_eq_rounded)),
+          path: '/voice',
+          builder: (context, state) => const VoicePage(),
+        ),
         GoRoute(
             path: '/smart-home',
             builder: (context, state) => const ModulePreviewPage(

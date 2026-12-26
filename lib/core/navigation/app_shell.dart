@@ -47,7 +47,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
     if (!wide) {
-      final visible = [0, 1, 2, 3, 7];
+      final visible = [0, 1, 2, 3, 4];
       final current = visible.contains(_selectedIndex)
           ? visible.indexOf(_selectedIndex)
           : 0;

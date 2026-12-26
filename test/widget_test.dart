@@ -16,6 +16,7 @@ import 'package:life_ai/modules/daily/daily_tasks_provider.dart';
 import 'package:life_ai/modules/education/education_entry.dart';
 import 'package:life_ai/modules/education/education_provider.dart';
 import 'package:life_ai/modules/education/education_repository.dart';
+import 'package:life_ai/modules/voice/voice_service.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -101,6 +102,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.entries.single.isCompleted, isTrue);
   });
+
+  testWidgets('voice assistant accepts text and returns a demo answer',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          voiceServiceProvider.overrideWithValue(_FakeVoiceService())
+        ],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Sesli'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.byKey(const ValueKey('voice-transcript')), 'Merhaba');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('voice-ask')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('voice-ask')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(
+        find.textContaining('Ben LIFE AI demo asistanıyım.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('voice-speak')), findsOneWidget);
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {
@@ -125,4 +155,24 @@ class _MemoryEducationRepository implements EducationRepository {
   Future<void> save(List<EducationEntry> value) async {
     entries = List.of(value);
   }
+}
+
+class _FakeVoiceService implements VoiceService {
+  @override
+  Future<bool> initialize(
+          {required void Function(String status) onStatus}) async =>
+      true;
+
+  @override
+  Future<void> listen(
+      {required void Function(String text, bool isFinal) onResult}) async {}
+
+  @override
+  Future<void> stopListening() async {}
+
+  @override
+  Future<void> speak(String text) async {}
+
+  @override
+  Future<void> stopSpeaking() async {}
 }
