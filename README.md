@@ -1,12 +1,12 @@
 # LIFE AI
 
-LIFE AI is a Flutter starter for an iPhone and iPad personal assistant. This first slice includes the visual system, responsive navigation, a dashboard, and clearly labeled demo destinations.
+LIFE AI is a responsive Flutter personal assistant prototype. It currently includes a dashboard, mock AI chat, and a daily task planner with local device storage.
 
 ## Run
 
-Install Flutter, then run `flutter pub get` and `flutter run` from this directory. The iOS target can be built on macOS with Xcode; Windows is suitable for editing and Android/web development.
+Install Flutter, then run `flutter pub get` and `flutter run` from this directory. To run the web version locally, use `flutter run -d chrome`. The iOS target can be built on macOS with Xcode; Windows is suitable for editing and Android/web development.
 
-The assistant action on the dashboard is a local demo interaction. No AI provider, voice service, storage, or smart home connection is active yet.
+The AI assistant uses local mock responses; it does not call an AI provider. Daily tasks are saved on the current device/browser. Voice and smart home connections are not active yet.
 
 ## Phone preview on the same Wi-Fi
 
@@ -19,10 +19,10 @@ flutter build web --release
 python -m http.server 8780 --bind 192.168.68.51 --directory build/web
 ```
 
-This is a local demo preview, not a public production deployment. Chat responses are mocked and conversations are kept only in memory.
+This is a local preview. Chat responses are mocked and conversation history is kept only in memory.
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml` builds and deploys the web app when the `main` branch is pushed. It uses the repository name as the Pages base path, so a repository named `life-ai` serves from `/life-ai/`.
+The public web preview is available at <https://mcagil057-ui.github.io/life-ai/>. `.github/workflows/pages.yml` builds and deploys the web app when the `main` branch is pushed. It uses the repository name as the Pages base path, so this repository serves from `/life-ai/`.
 
 Publishing requires a GitHub repository and Pages enabled with GitHub Actions as its source. GitHub Pages sites are public on the internet, even when the repository is private. Keep personal information and API secrets out of this demo.
