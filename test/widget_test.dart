@@ -10,6 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:life_ai/app.dart';
+import 'package:life_ai/modules/daily/daily_task.dart';
+import 'package:life_ai/modules/daily/daily_task_repository.dart';
+import 'package:life_ai/modules/daily/daily_tasks_provider.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -36,4 +39,44 @@ void main() {
     expect(
         find.textContaining('Ben LIFE AI demo asistanıyım.'), findsOneWidget);
   });
+
+  testWidgets('daily assistant adds and completes a task', (tester) async {
+    final repository = _MemoryDailyTaskRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dailyTaskRepositoryProvider.overrideWithValue(repository)],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Günlük'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('daily-add-task')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('daily-task-title')), 'Kitap oku');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('daily-save-task')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kitap oku'), findsOneWidget);
+    expect(repository.tasks, hasLength(1));
+
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    expect(repository.tasks.single.isCompleted, isTrue);
+  });
+}
+
+class _MemoryDailyTaskRepository implements DailyTaskRepository {
+  List<DailyTask> tasks = [];
+
+  @override
+  Future<List<DailyTask>> loadTasks() async => List.of(tasks);
+
+  @override
+  Future<void> saveTasks(List<DailyTask> value) async {
+    tasks = List.of(value);
+  }
 }

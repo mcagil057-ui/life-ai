@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../modules/home/home_page.dart';
 import '../../modules/assistant/assistant_page.dart';
+import '../../modules/daily/daily_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -17,11 +18,7 @@ final appRouter = GoRouter(
           path: '/assistant',
           builder: (context, state) => const AssistantPage(),
         ),
-        GoRoute(
-            path: '/daily',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Günlük Asistan',
-                icon: Icons.check_circle_outline_rounded)),
+        GoRoute(path: '/daily', builder: (context, state) => const DailyPage()),
         GoRoute(
             path: '/education',
             builder: (context, state) => const ModulePreviewPage(
