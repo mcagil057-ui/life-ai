@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -510,8 +511,12 @@ class _ShortcutTile extends StatelessWidget {
   Widget build(BuildContext context) => Card(
       child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text('$title modülü sıradaki aşamada geliştirilecek.'))),
+          onTap: () => context.go(switch (title) {
+                'Eğitim' => '/education',
+                'Sesli asistan' => '/voice',
+                'Akıllı ev' => '/smart-home',
+                _ => '/memory',
+              }),
           child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(

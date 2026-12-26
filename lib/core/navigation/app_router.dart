@@ -6,6 +6,7 @@ import '../../modules/assistant/assistant_page.dart';
 import '../../modules/daily/daily_page.dart';
 import '../../modules/education/education_page.dart';
 import '../../modules/voice/voice_page.dart';
+import '../../modules/smart_home/smart_home_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -30,9 +31,9 @@ final appRouter = GoRouter(
           builder: (context, state) => const VoicePage(),
         ),
         GoRoute(
-            path: '/smart-home',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Akıllı Ev', icon: Icons.home_outlined)),
+          path: '/smart-home',
+          builder: (context, state) => const SmartHomePage(),
+        ),
         GoRoute(
             path: '/memory',
             builder: (context, state) => const ModulePreviewPage(

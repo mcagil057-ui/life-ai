@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:life_ai/app.dart';
+import 'package:life_ai/core/navigation/app_router.dart';
 import 'package:life_ai/modules/daily/daily_task.dart';
 import 'package:life_ai/modules/daily/daily_task_repository.dart';
 import 'package:life_ai/modules/daily/daily_tasks_provider.dart';
@@ -17,6 +18,9 @@ import 'package:life_ai/modules/education/education_entry.dart';
 import 'package:life_ai/modules/education/education_provider.dart';
 import 'package:life_ai/modules/education/education_repository.dart';
 import 'package:life_ai/modules/voice/voice_service.dart';
+import 'package:life_ai/modules/smart_home/smart_device.dart';
+import 'package:life_ai/modules/smart_home/smart_home_repository.dart';
+import 'package:life_ai/modules/smart_home/smart_home_service.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -161,6 +165,34 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets('smart home demo switch stores local device state',
+      (tester) async {
+    final repository = _MemorySmartHomeRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          smartHomeRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    appRouter.go('/smart-home');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bağlantı kurulmadı'), findsOneWidget);
+    expect(find.textContaining('Demo anahtarları sadece'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('smart-device-living-light')));
+    await tester.pumpAndSettle();
+
+    expect(
+        repository.devices
+            .firstWhere((device) => device.id == 'living-light')
+            .isOn,
+        isFalse);
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {
@@ -205,4 +237,16 @@ class _FakeVoiceService implements VoiceService {
 
   @override
   Future<void> stopSpeaking() async {}
+}
+
+class _MemorySmartHomeRepository implements SmartHomeRepository {
+  List<SmartDevice> devices = List.of(demoSmartDevices);
+
+  @override
+  Future<List<SmartDevice>> loadDevices() async => List.of(devices);
+
+  @override
+  Future<void> saveDevices(List<SmartDevice> value) async {
+    devices = List.of(value);
+  }
 }
