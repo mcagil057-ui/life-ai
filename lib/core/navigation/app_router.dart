@@ -7,6 +7,7 @@ import '../../modules/daily/daily_page.dart';
 import '../../modules/education/education_page.dart';
 import '../../modules/voice/voice_page.dart';
 import '../../modules/smart_home/smart_home_page.dart';
+import '../../modules/memory/memory_page.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -35,9 +36,9 @@ final appRouter = GoRouter(
           builder: (context, state) => const SmartHomePage(),
         ),
         GoRoute(
-            path: '/memory',
-            builder: (context, state) => const ModulePreviewPage(
-                title: 'Dijital Hafıza', icon: Icons.bookmark_border_rounded)),
+          path: '/memory',
+          builder: (context, state) => const MemoryPage(),
+        ),
         GoRoute(
             path: '/settings',
             builder: (context, state) => const ModulePreviewPage(

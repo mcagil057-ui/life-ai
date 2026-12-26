@@ -21,6 +21,9 @@ import 'package:life_ai/modules/voice/voice_service.dart';
 import 'package:life_ai/modules/smart_home/smart_device.dart';
 import 'package:life_ai/modules/smart_home/smart_home_repository.dart';
 import 'package:life_ai/modules/smart_home/smart_home_service.dart';
+import 'package:life_ai/modules/memory/memory_entry.dart';
+import 'package:life_ai/modules/memory/memory_provider.dart';
+import 'package:life_ai/modules/memory/memory_repository.dart';
 
 void main() {
   testWidgets('dashboard opens with the main sections', (tester) async {
@@ -193,6 +196,39 @@ void main() {
             .isOn,
         isFalse);
   });
+
+  testWidgets('memory assistant saves and searches a note', (tester) async {
+    final repository = _MemoryNotesRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [memoryRepositoryProvider.overrideWithValue(repository)],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    appRouter.go('/memory');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('memory-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('memory-title')), 'Bahçe fikri');
+    await tester.enterText(find.byKey(const ValueKey('memory-content')),
+        'Fesleğen ve nane yetiştir');
+    await tester.ensureVisible(find.byKey(const ValueKey('memory-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('memory-save')));
+    await tester.pumpAndSettle();
+
+    expect(repository.entries, hasLength(1));
+    expect(find.text('Bahçe fikri'), findsOneWidget);
+    await tester.enterText(
+        find.byKey(const ValueKey('memory-search')), 'fesleğen');
+    await tester.pump();
+
+    expect(find.text('Bahçe fikri'), findsOneWidget);
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {
@@ -248,5 +284,17 @@ class _MemorySmartHomeRepository implements SmartHomeRepository {
   @override
   Future<void> saveDevices(List<SmartDevice> value) async {
     devices = List.of(value);
+  }
+}
+
+class _MemoryNotesRepository implements MemoryRepository {
+  List<MemoryEntry> entries = [];
+
+  @override
+  Future<List<MemoryEntry>> loadEntries() async => List.of(entries);
+
+  @override
+  Future<void> saveEntries(List<MemoryEntry> value) async {
+    entries = List.of(value);
   }
 }
