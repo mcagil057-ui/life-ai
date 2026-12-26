@@ -17,6 +17,7 @@ class VoicePage extends ConsumerStatefulWidget {
 
 class _VoicePageState extends ConsumerState<VoicePage> {
   final _input = TextEditingController();
+  final _inputFocus = FocusNode();
   _VoiceState _state = _VoiceState.idle;
   bool _available = true;
   String? _reply;
@@ -34,10 +35,15 @@ class _VoicePageState extends ConsumerState<VoicePage> {
   void dispose() {
     _input.removeListener(_onInputChanged);
     _input.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
   Future<void> _toggleListening() async {
+    if (ref.read(isIosSafariWebProvider)) {
+      FocusScope.of(context).requestFocus(_inputFocus);
+      return;
+    }
     final voice = ref.read(voiceServiceProvider);
     if (_state == _VoiceState.listening) {
       await voice.stopListening();
@@ -130,6 +136,7 @@ class _VoicePageState extends ConsumerState<VoicePage> {
   Widget build(BuildContext context) =>
       LayoutBuilder(builder: (context, constraints) {
         final wide = constraints.maxWidth >= 720;
+        final iosSafariFallback = ref.watch(isIosSafariWebProvider);
         final accent =
             _state == _VoiceState.listening ? AppColors.mint : AppColors.accent;
         final status = switch (_state) {
@@ -195,9 +202,11 @@ class _VoicePageState extends ConsumerState<VoicePage> {
                                         fontSize: 17)),
                                 const SizedBox(height: 7),
                                 Text(
-                                    _state == _VoiceState.listening
-                                        ? 'Konuşmanı bitirince mikrofonu durdurabilirsin.'
-                                        : 'Türkçe kısa komutlar için mikrofonu kullan.',
+                                    iosSafariFallback
+                                        ? 'iPhone Safari doğrudan konuşma tanımayı desteklemiyor. Klavyedeki Dikte mikrofonunu kullanabilirsin.'
+                                        : _state == _VoiceState.listening
+                                            ? 'Konuşmanı bitirince mikrofonu durdurabilirsin.'
+                                            : 'Türkçe kısa komutlar için mikrofonu kullan.',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                         color: AppColors.muted, fontSize: 12)),
@@ -210,10 +219,19 @@ class _VoicePageState extends ConsumerState<VoicePage> {
                                     icon: Icon(_state == _VoiceState.listening
                                         ? Icons.stop_rounded
                                         : Icons.mic_rounded),
-                                    label: Text(_state == _VoiceState.listening
-                                        ? 'Dinlemeyi durdur'
-                                        : 'Mikrofona dokun')),
-                                if (!_available) ...[
+                                    label: Text(iosSafariFallback
+                                        ? 'Klavyeden konuş'
+                                        : _state == _VoiceState.listening
+                                            ? 'Dinlemeyi durdur'
+                                            : 'Mikrofona dokun')),
+                                if (iosSafariFallback) ...[
+                                  const SizedBox(height: 12),
+                                  const Text(
+                                      'Dikte görünmüyorsa iPhone’da Ayarlar → Genel → Klavye → Dikteyi Etkinleştir seçeneğini aç.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                          color: AppColors.muted, fontSize: 11))
+                                ] else if (!_available) ...[
                                   const SizedBox(height: 13),
                                   const Text(
                                       'Bu tarayıcıda konuşma tanıma bulunamadı. Metin yazarak devam edebilirsin.',
@@ -236,15 +254,17 @@ class _VoicePageState extends ConsumerState<VoicePage> {
                                     TextField(
                                         key: const ValueKey('voice-transcript'),
                                         controller: _input,
+                                        focusNode: _inputFocus,
                                         minLines: 1,
                                         maxLines: 4,
                                         textCapitalization:
                                             TextCapitalization.sentences,
-                                        decoration: const InputDecoration(
-                                            hintText:
-                                                'Mikrofona konuş veya buraya yaz…',
-                                            prefixIcon:
-                                                Icon(Icons.edit_note_rounded))),
+                                        decoration: InputDecoration(
+                                            hintText: iosSafariFallback
+                                                ? 'Dokunup klavye mikrofonuyla konuş…'
+                                                : 'Mikrofona konuş veya buraya yaz…',
+                                            prefixIcon: const Icon(
+                                                Icons.edit_note_rounded))),
                                     const SizedBox(height: 12),
                                     SizedBox(
                                         width: double.infinity,

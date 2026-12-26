@@ -131,6 +131,36 @@ void main() {
         find.textContaining('Ben LIFE AI demo asistanıyım.'), findsOneWidget);
     expect(find.byKey(const ValueKey('voice-speak')), findsOneWidget);
   });
+
+  testWidgets('iPhone Safari voice button focuses keyboard dictation field',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          voiceServiceProvider.overrideWithValue(_FakeVoiceService()),
+          isIosSafariWebProvider.overrideWithValue(true),
+        ],
+        child: const LifeAiApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Sesli'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('iPhone Safari'), findsOneWidget);
+    expect(find.text('Klavyeden konuş'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('voice-microphone')));
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('voice-transcript')))
+          .focusNode!
+          .hasFocus,
+      isTrue,
+    );
+  });
 }
 
 class _MemoryDailyTaskRepository implements DailyTaskRepository {

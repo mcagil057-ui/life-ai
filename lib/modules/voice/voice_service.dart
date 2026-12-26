@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -52,3 +53,7 @@ class DeviceVoiceService implements VoiceService {
 
 final voiceServiceProvider =
     Provider<VoiceService>((ref) => DeviceVoiceService());
+
+final isIosSafariWebProvider = Provider<bool>(
+  (ref) => kIsWeb && defaultTargetPlatform == TargetPlatform.iOS,
+);
